@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>007 CCTV Forensic Time Tracker</title>
+    <style>
+        :root {
+            --primary-color: #0284c7;  /* Primary cyan for accents */
+            --accent-color: #0284c7;   /* For consistency */
+            --bg-color: #000000;       /* Pure black background */
+            --card-bg: #111827;       /* Dark grey card */
+            --text-color: #e2e8f0;    /* Muted white for main text */
+            --text-muted: #94a3b8;    /* More muted for subtitle */
+            --border-color: #374151;  /* Subtle grey for borders */
+            --input-bg: #0f172a;       /* Darker input background */
+            --result-bg: #0d1117;      /* Darker result background */
+            --result-primary: #a7f3d0;  /* Pastel green for highlights */
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Sarabun', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            padding: 25px 20px;
+            border-radius: 12px; /* Smoother curve */
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border-color);
+            width: 100%;
+            max-width: 520px;
+            box-sizing: border-box;
+        }
+
+        h2 {
+            text-align: center;
+            color: #ffffff; /* Bright white for primary text */
+            margin: 0 0 15px 0;
+            font-size: 22px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        h2 svg {
+            width: 22px;
+            height: 22px;
+            fill: #ffffff;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--primary-color); 
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px; /* Smoother curve */
+            background-color: var(--input-bg);
+            color: #ffffff; /* Bright white for primary text */
+            font-size: 15px; /* Prevent auto-zoom on iOS */
+            box-sizing: border-box;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            -webkit-appearance: none; /* Reset native style for iOS */
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.2);
+        }
+
+        .btn-calc {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); /* Blue gradient */
+            border: none;
+            border-radius: 8px; /* Smoother curve */
+            color: #ffffff; /* Bright white for primary text */
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s, background-color 0.2s;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 4px 6px rgba(2, 132, 199, 0.2);
+        }
+
+        .btn-calc:hover {
+            background: linear-gradient(135deg, #0369a1 0%, #0284c7 100%); /* Subtle hover shift */
+        }
+        
+        .btn-calc:active {
+            transform: scale(0.98);
+        }
+
+        .result-box {
+            margin-top: 25px;
+            padding: 20px;
+            background-color: var(--result-bg);
+            border-radius: 12px; /* Smoother curve */
+            display: none;
+            border: 1px solid var(--border-color);
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-line {
+            font-size: 15px;
+            margin-bottom: 12px;
+            line-height: 1.6;
+            color: #e2e8f0; 
+        }
+
+        .result-line:last-child {
+            margin-bottom: 0;
+        }
+
+        .time-breakdown {
+            color: #fbbf24; /* Amber highlight for breakdown */
+            font-weight: 700;
+        }
+
+        .target-time {
+            font-size: 20px;
+            color: #ffffff; /* Bright white for primary text */
+            font-weight: 700;
+            display: block;
+            margin-top: 10px;
+            background-color: #03487c; /* Blue accent for target */
+            padding: 15px 10px;
+            border-radius: 8px;
+            text-align: center;
+            letter-spacing: 0.5px;
+            word-break: break-all;
+        }
+
+        /* Mobile Optimization */
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+            .container {
+                padding: 20px 15px;
+            }
+            h2 {
+                font-size: 19px;
+            }
+            .target-time {
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>
+        <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+        007 เปรียบเทียบเวลา (CCTV)
+    </h2>
+        
+    <div id="cctvForm">
+        <div class="form-group">
+            <label for="dvrNow">เวลาที่ปรากฏบนหน้าจอ DVR (ขณะตรวจสอบ):</label>
+            <input type="datetime-local" id="dvrNow" step="1">
+        </div>
+        
+        <div class="form-group">
+            <label for="realNow">เวลาจริง (ขณะตรวจสอบ):</label>
+            <input type="datetime-local" id="realNow" step="1">
+        </div>
+        
+        <div class="form-group">
+            <label for="suspectTime">เวลาคาดว่าคนร้ายจะมาถึง/ประมาณเวลาจริง:</label>
+            <input type="datetime-local" id="suspectTime" step="1">
+        </div>
+        
+        <button type="button" class="btn-calc" onclick="calculateDVRTime()">
+            <span>คำนวณเวลาในเครื่องบันทึก</span>
+            <svg style="width: 16px; height: 16px;" fill="none" stroke="#fff" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+        </button>
+    </div>
+
+    <div id="resultBox" class="result-box">
+        <div id="resultText"></div>
+    </div>
+</div>
+
+<script>
+    // ปรับปรุงการแปลงค่าเวลาให้เสถียรบนทุกระบบ (โดยเฉพาะ iOS Safari)
+    function parseDateCrossPlatform(dateStr) {
+        if (!dateStr) return null;
+        // แทนที่ช่องว่างหรือสัญลักษณ์แปลกๆ ให้เป็นรูปแบบ ISO มาตรฐาน
+        let formattedStr = dateStr.replace(' ', 'T');
+        let dateObj = new Date(formattedStr);
+        
+        // ตรวจสอบในกรณีที่เบราว์เซอร์เก่าบางรุ่นไม่รองรับวินาทีพ่วงท้าย
+        if (isNaN(dateObj.getTime())) {
+            formattedStr = formattedStr.split('.')[0]; 
+            dateObj = new Date(formattedStr);
+        }
+        return dateObj;
+    }
+
+    function formatDateTime(date) {
+        const day = date.getDate().toString().padStart(2, '0');
+        const month = (date.getMonth() + 1).toString().padStart(2, '0');
+        const year = date.getFullYear();
+        
+        const hours = date.getHours().toString().padStart(2, '0');
+        const minutes = date.getMinutes().toString().padStart(2, '0');
+        const seconds = date.getSeconds().toString().padStart(2, '0');
+        
+        return `${day}/${month}/${year} ${hours}:${minutes}:${seconds}`;
+    }
+
+    function getDetailedTimeDiff(date1, date2) {
+        let diffMs = Math.abs(date1.getTime() - date2.getTime());
+        
+        let seconds = Math.floor(diffMs / 1000);
+        let minutes = Math.floor(seconds / 60);
+        seconds = seconds % 60;
+        let hours = Math.floor(minutes / 60);
+        minutes = minutes % 60;
+        let days = Math.floor(hours / 24);
+        hours = hours % 24;
+        
+        let years = Math.floor(days / 365);
+        days = days % 365;
+        let months = Math.floor(days / 30);
+        days = days % 30;
+
+        let resultStr = "";
+        if (years > 0) resultStr += `${years} ปี `;
+        if (months > 0) resultStr += `${months} เดือน `;
+        if (days > 0) resultStr += `${days} วัน `;
+        if (hours > 0) resultStr += `${hours} ชั่วโมง `;
+        if (minutes > 0) resultStr += `${minutes} นาที `;
+        resultStr += `${seconds} วินาที`;
+        
+        return resultStr || "0 วินาที";
+    }
+
+    function calculateDVRTime() {
+        try {
+            const dvrNowVal = document.getElementById('dvrNow').value;
+            const realNowVal = document.getElementById('realNow').value;
+            const suspectTimeVal = document.getElementById('suspectTime').value;
+            
+            if (!dvrNowVal || !realNowVal || !suspectTimeVal) {
+                alert("ระบบขัดข้อง: กรุณาระบุข้อมูลวันและเวลาให้ครบถ้วนทุกช่อง");
+                return;
+            }
+
+            const dvrNow = parseDateCrossPlatform(dvrNowVal);
+            const realNow = parseDateCrossPlatform(realNowVal);
+            const suspectRealTime = parseDateCrossPlatform(suspectTimeVal);
+            
+            if (!dvrNow || !realNow || !suspectRealTime || isNaN(dvrNow.getTime()) || isNaN(realNow.getTime()) || isNaN(suspectRealTime.getTime())) {
+                alert("รูปแบบวันที่ไม่ถูกต้อง กรุณาตรวจสอบการกรอกข้อมูลอีกครั้ง");
+                return;
+            }
+            
+            const offsetMs = dvrNow.getTime() - realNow.getTime();
+            const playbackTimeMs = suspectRealTime.getTime() + offsetMs;
+            const dvrPlaybackDate = new Date(playbackTimeMs);
+            
+            const detailedDiff = getDetailedTimeDiff(dvrNow, realNow);
+            
+            let analysisText = "";
+            if (offsetMs > 0) {
+                analysisText = `เครื่องบันทึกเดินเร็วกว่าเวลาจริง <span class="time-breakdown">${detailedDiff}</span>`;
+            } else if (offsetMs < 0) {
+                analysisText = `เครื่องบันทึกเดินช้ากว่าเวลาจริง <span class="time-breakdown" style="color: #ef4444;">${detailedDiff}</span>`;
+            } else {
+                analysisText = `เวลาเครื่องบันทึกตรงกับเวลามาตรฐานจริง`;
+            }
+            
+            const resultBox = document.getElementById('resultBox');
+            const resultText = document.getElementById('resultText');
+            
+            resultText.innerHTML = `
+                <div class="result-line"><strong>${analysisText}</strong></div>
+                <div class="result-line" style="margin-top: 15px;">
+                    <strong style="color: #ffffff;">เวลาที่ต้องตั้งค่าเพื่อเปิดเรียกดูในเครื่องบันทึก (DVR/NVR Time):</strong>
+                    <span class="target-time">${formatDateTime(dvrPlaybackDate)}</span>
+                </div>
+            `;
+            
+            resultBox.style.display = 'block';
+            
+            // เลื่อนหน้าจอมาที่กล่องผลลัพธ์อัตโนมัติ (เหมาะมากสำหรับมือถือจอเล็ก)
+            resultBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            
+        } catch (error) {
+            alert("เกิดข้อผิดพลาดทางเทคนิค: " + error.message);
+        }
+    }
+</script>
+</body>
+</html>
